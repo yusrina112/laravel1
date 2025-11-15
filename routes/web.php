@@ -7,9 +7,7 @@ use App\Http\Controllers\DosenController;
 use App\Http\Controllers\RuanganController;
 use App\Http\Controllers\Auth\StudentRegisterController;
 use App\Http\Controllers\EkycController;
-
-
-
+use App\Http\Controllers\Admin\EkycAdminController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -35,6 +33,12 @@ Route::middleware('auth')->group(function () {
     Route::resource('ruangan', RuanganController::class)->middleware(['auth']);
     Route::resource('matkul', MatkulController::class)->middleware(['auth']);
     Route::resource('dosen', DosenController::class)->middleware(['auth']);
+
+    Route::prefix('admin')->group(function () {
+        Route::get('/ekyc', [EkycAdminController::class, 'index'])->name('admin.ekyc.index');
+        Route::get('/ekyc/{id}', [EkycAdminController::class, 'show'])->name('admin.ekyc.show');
+        Route::post('/ekyc/{id}/verify', [EkycAdminController::class, 'verify'])->name('admin.ekyc.verify');
+    });
 });
 
 Route::get('/register-mahasiswa', [StudentRegisterController::class, 'showRegistrationForm'])
@@ -46,9 +50,9 @@ Route::middleware(['auth'])->prefix('ekyc')->group(function () {
     Route::get('step1', [EkycController::class, 'step1'])->name('ekyc.step1');
     Route::post('step1', [EkycController::class, 'storeStep1'])->name('ekyc.storeStep1');
 
-    Route::get('step2', function () {
-        return "Step 2: Upload Dokumen (belum dibuat)";
-    })->name('ekyc.step2');
+    // Route::get('step2', function () {
+    //     return "Step 2: Upload Dokumen (belum dibuat)";
+    // })->name('ekyc.step2');
     Route::get('/ekyc/step2', [EkycController::class, 'step2'])->name('ekyc.step2');
     Route::post('/ekyc/step2', [EkycController::class, 'storeStep2'])->name('ekyc.step2.store');
 
